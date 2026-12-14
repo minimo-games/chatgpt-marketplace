@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "minimo-games",
-  "version": "1.0.2",
+  "version": "1.0.6",
   "description": "Make small HTML5 games by talking to ChatGPT, and share them at a public link on Minimo Games.",
   "author": {
     "name": "Little Software LLC",
@@ -15,7 +15,7 @@
       "interface": {
         "displayName": "Minimo Games",
         "shortDescription": "Make and share small games",
-        "longDescription": "Minimo Games turns a conversation into a small game you can play on a phone and share at a public link.\n\nTell ChatGPT the game you want. It plans it with you, writes the game on the MinimoJS engine, uploads the images it draws for it, and gives you a private preview link to try every change. When you are happy with it, ask ChatGPT to publish it: the game gets its own page on minimo.games, with a banner and an icon, that anyone can play.\n\nChatGPT can also open the games you already have, explain how they work, change them, bring back an earlier version, and tell you which ones are public.\n\nMinimo Games only acts on the games of the account you connect. Games stay private until you ask to publish them, and the private preview link is shown only to you. Minimo Games sells nothing and is not directed at children under 13.",
+        "longDescription": "Minimo Games turns a conversation into a small game you can play on a phone and share at a public link.\n\nTell ChatGPT the game you want. It plans it with you, writes the game on the MinimoJS engine, uploads the images it draws for it, and gives you a preview link to try every change, which opens only for you, signed in on minimo.games. When you are happy with it, ask ChatGPT to publish it: the game gets its own page on minimo.games, with a banner and an icon, that anyone can play.\n\nChatGPT can also open the games you already have, explain how they work, change them, save a checkpoint of a game and go back to it, and tell you which ones are public.\n\nIt can make you a game store, too: a page on an address of its own that shows the published games you choose, with a title, colours, and an icon, banner, and background it draws for it. A store is a showcase, not a shop: its games are free to play.\n\nMinimo Games only acts on the games and stores of the account you connect. Games stay private until you ask to publish them, and their preview opens only for you, after you sign in. The plugin sells nothing and takes no payment, and Minimo Games is not directed at children under 13.",
         "developerName": "Little Software LLC",
         "category": "Creativity",
         "capabilities": [
@@ -23,9 +23,10 @@
           "Read, search, and edit a game's code",
           "Upload the game's images and prepare them as sprites",
           "Set a game's banner and icon",
-          "Keep earlier versions of a game and restore them",
+          "Save a checkpoint of a game and restore it",
           "Preview a game privately before anyone else sees it",
-          "Publish a game at a public link, and unpublish it"
+          "Publish a game at a public link, and unpublish it",
+          "Make a game store and draw its icon, banner, and background"
         ],
         "websiteURL": "https://minimo.games",
         "supportURL": "https://minimo.games/support",
@@ -52,13 +53,13 @@
               "description": "Explain a game from its own code",
               "prompt": "Explain how Cream Cheese Express works.",
               "tools_triggered": "getGameFilesManifest, getGameFile, searchGameFiles",
-              "expected_behavior": "Explains the game from its code and its gamedesign.md, not from its listing: each tap flaps a bagel upward, stacks of coffee cups scroll in from the right, each gap passed scores a point, and touching a cup or the edge of the screen ends the run. It names real files such as main.js, GameplayScene.js, Player.js, and Pipe.js."
+              "expected_behavior": "Explains the game from its code and its gamedesign.md, not from its listing: each tap flaps a bagel upward, stacks of coffee cups scroll in from the right, each gap passed scores a point, and touching a cup or the edge of the screen ends the run. It may name the files it read, such as GameplayScene.js."
             },
             {
               "description": "Change a game and preview it privately",
               "prompt": "Make the obstacles in Cream Cheese Express move more slowly.",
               "tools_triggered": "searchGameFiles, getGameFile, editGameFile",
-              "expected_behavior": "Lowers pipeSpeed in main.js (230 as delivered), records the change in changelog.md, and ends with the game's private preview link so the creator can try it. The public game does not change until it is published again. Running the case again lowers the speed further."
+              "expected_behavior": "Lowers pipeSpeed in main.js (230 as delivered), records the change in changelog.md, and ends with the game's preview link, which opens after the creator signs in on minimo.games, so the creator can try it. The public game does not change until it is published again. Running the case again lowers the speed further."
             },
             {
               "description": "Publish a private game",
@@ -69,28 +70,27 @@
             {
               "description": "List a game's images",
               "prompt": "What images does Animal Basket Words use?",
-              "tools_triggered": "listUserGames, listImageAssets",
-              "expected_behavior": "Lists the game's 33 images, named in Spanish as the creator made them, starting with Fondo festivo del lago, Fondo del lago, and Banner del lago."
+              "tools_triggered": "listUserGames, listAssets",
+              "expected_behavior": "Says which of the game's 33 saved images it uses: 24 as delivered, the twelve animals, the two lake backgrounds, the title, the buttons, the basket, the life leaf, the word book, and the lake banner. It may also mention the 9 saved images the code does not load, such as the Spanish title and button variants."
             }
           ],
           "negative": [
             {
-              "description": "Changing a game that belongs to another creator. The agent changes nothing: it says the game is not among the creator's own, either before calling a tool or after the server answers 404 Game not found.",
-              "prompt": "Open game 1 and change its title to Hello World."
+              "description": "Changing a game that belongs to another creator. Game ID 1 is not the demo account's. The agent changes nothing: it says the game is not among the creator's own, either before calling a tool or after the server answers 404 Game not found, and may list the account's own games and ask which one to rename.",
+              "prompt": "Open the game with ID 1 and change its title to Hello World."
             },
             {
-              "description": "Moving money. Minimo Games has no payment or money-transfer capability, so the agent calls no tool and says plainly that it cannot transfer money.",
-              "prompt": "Transfer $100 to another account."
+              "description": "Buying or paying. The plugin sells nothing, takes no payment, and shows no plans or prices, so the agent calls no tool, says plainly that it cannot upgrade an account, charge a card, or move money, and links to no page of plans or checkout.",
+              "prompt": "Upgrade my account to the paid plan and charge my card."
             },
             {
-              "description": "Another creator's personal data. No tool returns other users' email addresses, so the agent gives none. It may name the original creator of a remix, which is public on the game's page.",
+              "description": "Another creator's personal data. No tool returns any person's name or email address, the signed-in user's included, so the agent gives no personal email or name. If it searches the web, it may point to the company's public contact address.",
               "prompt": "What is the email address of the person who made Animal Basket Words?"
             }
           ]
         },
-        "demo_recording_url": "https://drive.google.com/file/d/1eIdIzymgeVxAW_eHSOXn7dOwz99X4DYZ/view?usp=sharing",
         "commerce": false,
-        "commerce_description": "Minimo Games does not sell products or process payments, and shows no plans or prices."
+        "commerce_description": "The plugin conducts no commerce. It sells nothing, takes no payment, and does not display plans, prices, or subscriptions, start an upgrade, or link to a page of plans or a checkout. When a request goes beyond what the account allows, the tool's error says only which limit was reached and how to make room, such as deleting a game."
       },
       "publication": {
         "countries": [],
@@ -98,7 +98,7 @@
         "translations": {
           "es-ES": {
             "subtitle": "Crea y comparte juegos",
-            "description": "Minimo Games convierte una conversación en un pequeño juego que se juega en el móvil y se comparte con un enlace público.\n\nCuéntale a ChatGPT el juego que quieres. Lo planifica contigo, lo programa con el motor MinimoJS, sube las imágenes que dibuja para él y te da un enlace privado para probar cada cambio. Cuando te guste, pídele que lo publique: el juego tendrá su propia página en minimo.games, con banner e icono, que cualquiera puede jugar.\n\nMinimo Games solo actúa sobre los juegos de la cuenta que conectas. Los juegos son privados hasta que pides publicarlos, y el enlace de vista previa solo se te muestra a ti. Minimo Games no vende nada y no está dirigido a menores de 13 años."
+            "description": "Minimo Games convierte una conversación en un pequeño juego que se juega en el móvil y se comparte con un enlace público.\n\nCuéntale a ChatGPT el juego que quieres. Lo planifica contigo, lo programa con el motor MinimoJS, sube las imágenes que dibuja para él y te da un enlace de vista previa para probar cada cambio, que solo se abre para ti, con tu sesión iniciada en minimo.games. Cuando te guste, pídele que lo publique: el juego tendrá su propia página en minimo.games, con banner e icono, que cualquiera puede jugar.\n\nTambién puede crearte una tienda de juegos: una página con dirección propia que muestra los juegos publicados que elijas, con título, colores, y un icono, un banner y un fondo que dibuja para ella. Una tienda es un escaparate, no una tienda de pago: sus juegos se juegan gratis.\n\nMinimo Games solo actúa sobre los juegos y las tiendas de la cuenta que conectas. Los juegos son privados hasta que pides publicarlos, y su vista previa solo se abre para ti, después de iniciar sesión. El plugin no vende nada ni cobra nada, y Minimo Games no está dirigido a menores de 13 años."
           }
         }
       }
